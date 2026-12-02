@@ -1,0 +1,112 @@
+name: Claude Code
+
+# Reusable Claude Code runner.
+#
+# Two modes, chosen by whether the caller passes `prompt`:
+#   - interactive: no prompt -> waits for the trigger phrase in an issue/PR comment
+#   - automation:  prompt set -> runs immediately on whatever event the caller fired
+#
+# Callers declare the `on:` events and the job-level `if:`; this file only runs the agent.
+# Exactly one credential is needed: CLAUDE_CODE_OAUTH_TOKEN (from `claude setup-token`) or
+# ANTHROPIC_API_KEY. Set one, not both.
+
+on:
+  workflow_call:
+    inputs:
+      trigger-phrase:
+        description: Phrase that starts an interactive run.
+        type: string
+        default: "@claude"
+      prompt:
+        description: Automation prompt. Leave empty for interactive mode.
+        type: string
+        default: ""
+      claude-args:
+        description: Extra Claude CLI args. Overrides max-turns when set.
+        type: string
+        default: ""
+      model:
+        description: Model id, e.g. claude-sonnet-5.
+        type: string
+        default: ""
+      max-turns:
+        description: Agent turn cap.
+        type: string
+        default: "20"
+      sticky-comment:
+        description: Deliver all output as one updated comment.
+        type: boolean
+        default: true
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN:
+        required: false
+      ANTHROPIC_API_KEY:
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  id-token: write
+  actions: read
+
+jobs:
+  claude:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check credential
+        env:
+          OAUTH: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$OAUTH" ] && [ -z "$API_KEY" ]; then
+            echo "::error::No Claude credential in this repository. Add one with 'claude setup-token' then 'gh secret set CLAUDE_CODE_OAUTH_TOKEN', or 'gh secret set ANTHROPIC_API_KEY'. Reusable workflows cannot inherit secrets a caller does not own."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Compose Claude args
+        id: args
+        env:
+          EXTRA: ${{ inputs.claude-args }}
+          MODEL: ${{ inputs.model }}
+          MAX_TURNS: ${{ inputs.max-turns }}
+        run: |
+          args="${EXTRA:-}"
+          if [ -z "$args" ] && [ -n "$MAX_TURNS" ]; then
+            args="--max-turns $MAX_TURNS"
+          fi
+          if [ -n "$MODEL" ]; then
+            args="$args --model $MODEL"
+          fi
+          {
+            echo "value<<__CLAUDE_ARGS__"
+            echo "$args"
+            echo "__CLAUDE_ARGS__"
+          } >> "$GITHUB_OUTPUT"
+
+      - id: claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          trigger_phrase: ${{ inputs.trigger-phrase }}
+          prompt: ${{ inputs.prompt }}
+          claude_args: ${{ steps.args.outputs.value }}
+          use_sticky_comment: ${{ inputs.sticky-comment }}
+
+      - name: Summary
+        if: always()
+        env:
+          STATUS: ${{ job.status }}
+          BRANCH: ${{ steps.claude.outputs.branch_name }}
+        run: |
+          {
+            echo "### Claude Code"
+            echo "- status: $STATUS"
+            echo "- branch: ${BRANCH:-none}"
+          } >> "$GITHUB_STEP_SUMMARY"
