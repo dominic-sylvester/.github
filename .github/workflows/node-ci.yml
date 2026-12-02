@@ -28,7 +28,6 @@ jobs:
           cache: ${{ hashFiles('package-lock.json') != '' && 'npm' || '' }}
 
       - uses: oven-sh/setup-bun@v2
-        if: ${{ hashFiles('bun.lock') != '' || hashFiles('bun.lockb') != '' }}
 
       - name: Install
         run: |
