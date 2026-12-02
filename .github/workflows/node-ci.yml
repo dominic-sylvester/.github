@@ -30,7 +30,11 @@ jobs:
       - name: Install
         run: |
           if [ -f pnpm-lock.yaml ]; then
-            npm install -g pnpm@10
+            if grep -q '"packageManager": *"pnpm@' package.json; then
+              corepack enable
+            else
+              npm install -g pnpm@10
+            fi
             pnpm install --frozen-lockfile
           elif [ -f package-lock.json ]; then
             npm ci
