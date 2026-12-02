@@ -20,3 +20,23 @@ A repository overrides a default by adding its own file at the same path.
 - `CONTRIBUTING.md` — workflow, commits, PR standards, AI-assisted contributions
 - `SECURITY.md` — private vulnerability reporting
 - `SUPPORT.md` — where to ask for help
+
+## Reusable workflows
+
+Workflows cannot be inherited; these live here and are called from each repository:
+
+- `.github/workflows/node-ci.yml` — pnpm or npm: install, lint, typecheck, test, build
+- `.github/workflows/python-ci.yml` — pip/uv/poetry install, ruff (if configured), pytest (if tests exist)
+- `.github/workflows/pr-title.yml` — Conventional Commits PR title check
+
+A caller is a few lines:
+
+```yaml
+name: CI
+on: [push, pull_request]
+jobs:
+  ci:
+    uses: dominic-sylvester/.github/.github/workflows/node-ci.yml@main
+    permissions:
+      contents: read
+```

@@ -1,0 +1,64 @@
+name: Node CI
+
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        description: Node.js version to install.
+        type: string
+        default: "22"
+      build:
+        description: Run the build script when the package defines one.
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: ${{ hashFiles('package-lock.json') != '' && 'npm' || '' }}
+
+      - name: Install
+        run: |
+          if [ -f pnpm-lock.yaml ]; then
+            npm install -g pnpm@10
+            pnpm install --frozen-lockfile
+          elif [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Lint
+        run: |
+          if [ -f pnpm-lock.yaml ]; then pnpm run --if-present lint
+          else npm run lint --if-present
+          fi
+
+      - name: Typecheck
+        run: |
+          if [ -f pnpm-lock.yaml ]; then pnpm run --if-present typecheck
+          else npm run typecheck --if-present
+          fi
+
+      - name: Test
+        run: |
+          if [ -f pnpm-lock.yaml ]; then pnpm run --if-present test
+          else npm run test --if-present
+          fi
+
+      - name: Build
+        if: ${{ inputs.build }}
+        run: |
+          if [ -f pnpm-lock.yaml ]; then pnpm run --if-present build
+          else npm run build --if-present
+          fi
