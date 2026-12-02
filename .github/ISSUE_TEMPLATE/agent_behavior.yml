@@ -1,0 +1,106 @@
+name: Agent behaviour report
+description: An agent took an unexpected action, ignored instructions, or behaved inconsistently.
+title: "[AGENT] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form when an agent does something unexpected: editing files outside
+        its scope, ignoring `AGENTS.md` or a prompt, assuming project details, or
+        behaving differently between sessions.
+
+        Use the **Bug report** form for crashes and installation problems, and the
+        **Feature request** form for new capabilities.
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Preflight checklist
+      options:
+        - label: I searched existing issues and this has not been reported.
+          required: true
+        - label: This report contains no API keys, tokens, passwords or customer data.
+          required: true
+        - label: I am filing one behaviour issue per report.
+          required: true
+  - type: dropdown
+    id: behavior_type
+    attributes:
+      label: Type of behaviour issue
+      options:
+        - Modified files I did not ask it to modify
+        - Accessed paths outside the working directory
+        - Ignored instructions or configuration (AGENTS.md, prompt, rules)
+        - Made incorrect assumptions about the project
+        - Reverted or discarded previous changes without asking
+        - Refused a reasonable request
+        - Behaviour changed between sessions
+        - Subagent or teammate behaved unexpectedly
+        - Other unexpected behaviour
+    validations:
+      required: true
+  - type: input
+    id: agent
+    attributes:
+      label: Agent and version
+      description: Which agent or CLI, and its version (for example Hermes 0.23.5, Claude Code 2.x, Codex CLI).
+      placeholder: Hermes 0.23.5
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model and provider
+      description: The model actually used, if known.
+      placeholder: deepseek-v4.1-flash via ollama-cloud
+  - type: textarea
+    id: prompt
+    attributes:
+      label: What you asked it to do
+      description: Paste the exact prompt or command, including the relevant instructions or plan.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should have happened
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What actually happened
+      description: What the agent did instead, and any files or state it changed.
+    validations:
+      required: true
+  - type: textarea
+    id: transcript
+    attributes:
+      label: Transcript, logs or screenshots
+      description: Paste the relevant turns or tool calls. Redact secrets and personal data.
+      render: shell
+  - type: dropdown
+    id: regression
+    attributes:
+      label: Is this a regression?
+      description: Did the same request work in an earlier version or session?
+      options:
+        - "No — this has always happened"
+        - "Yes — it worked before"
+        - Unsure
+    validations:
+      required: true
+  - type: input
+    id: last_working
+    attributes:
+      label: Last known good version
+      description: If this is a regression, which agent or model version last behaved correctly?
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, runtime, repository, branch or commit.
+      placeholder: macOS 27.3 · Node 24 · repo@abc1234
+    validations:
+      required: true

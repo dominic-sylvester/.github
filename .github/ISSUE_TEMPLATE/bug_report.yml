@@ -44,6 +44,22 @@ body:
       placeholder: macOS 27.3 · Chrome 143 · main@abc1234
     validations:
       required: true
+  - type: dropdown
+    id: regression
+    attributes:
+      label: Is this a regression?
+      description: Did this work in an earlier version or commit?
+      options:
+        - "No — this has always happened"
+        - "Yes — it worked before"
+        - Unsure
+    validations:
+      required: true
+  - type: input
+    id: last_working
+    attributes:
+      label: Last known good version
+      description: If this is a regression, which version or commit last worked?
   - type: textarea
     id: logs
     attributes:
@@ -56,6 +72,8 @@ body:
       label: Checklist
       options:
         - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: I am filing one bug per report.
           required: true
         - label: I removed secrets, tokens and personal data from this report.
           required: true

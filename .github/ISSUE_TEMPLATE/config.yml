@@ -1,1 +1,8 @@
 blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://github.com/dominic-sylvester
+    about: Each repository's README and docs cover setup and usage — check those first.
+  - name: Email Dom
+    url: mailto:dom@domsylvester.com
+    about: Private questions, security concerns, or anything that does not belong in a public issue.

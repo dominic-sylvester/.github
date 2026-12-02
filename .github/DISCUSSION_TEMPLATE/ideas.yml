@@ -1,0 +1,36 @@
+title: "[Idea] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: goals
+    attributes:
+      label: Goals
+      description: What should this address?
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: non_goals
+    attributes:
+      label: Non-goals
+      description: What is explicitly out of scope?
+      value: |
+        1.
+        2.
+  - type: textarea
+    id: background
+    attributes:
+      label: Background
+      description: Prior art, alternatives, and why this matters now.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: The behaviour you want, and whether you would implement it.
+    validations:
+      required: true

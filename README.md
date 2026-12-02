@@ -13,5 +13,10 @@ A repository overrides a default by adding its own file at the same path.
 - `.github/ISSUE_TEMPLATE/bug_report.yml` — bug form
 - `.github/ISSUE_TEMPLATE/feature_request.yml` — feature proposal with acceptance criteria
 - `.github/ISSUE_TEMPLATE/task.yml` — chore/refactor/tech-debt task
-- `.github/ISSUE_TEMPLATE/config.yml` — disables blank issues
+- `.github/ISSUE_TEMPLATE/agent_behavior.yml` — agent misfires: scope creep, ignored instructions, inconsistency
+- `.github/ISSUE_TEMPLATE/config.yml` — disables blank issues and routes questions to docs or email
+- `.github/DISCUSSION_TEMPLATE/help.yml`, `ideas.yml` — discussion forms when a repo enables Discussions
 - `.github/PULL_REQUEST_TEMPLATE.md` — PR summary, testing, checklist
+- `CONTRIBUTING.md` — workflow, commits, PR standards, AI-assisted contributions
+- `SECURITY.md` — private vulnerability reporting
+- `SUPPORT.md` — where to ask for help
