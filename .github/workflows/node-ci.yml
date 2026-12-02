@@ -27,9 +27,14 @@ jobs:
           node-version: ${{ inputs.node-version }}
           cache: ${{ hashFiles('package-lock.json') != '' && 'npm' || '' }}
 
+      - uses: oven-sh/setup-bun@v2
+        if: ${{ hashFiles('bun.lock') != '' || hashFiles('bun.lockb') != '' }}
+
       - name: Install
         run: |
-          if [ -f pnpm-lock.yaml ]; then
+          if [ -f bun.lock ] || [ -f bun.lockb ]; then
+            bun install --frozen-lockfile
+          elif [ -f pnpm-lock.yaml ]; then
             if grep -q '"packageManager": *"pnpm@' package.json; then
               corepack enable
             else
